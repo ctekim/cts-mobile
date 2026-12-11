@@ -1,6 +1,6 @@
 // app/trading_rules.tsx
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   FlatList,
   NativeScrollEvent,
@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { formatStatus } from '../src/common/format';
 import { DarkTheme } from '../src/common/theme';
+import { ConfirmDialog } from '../src/components/ConfirmDialog';
 import { selectIsMarketController, selectTSConnected } from '../src/redux/globalsSlice';
 import { useAppSelector } from '../src/redux/hooks';
 import { handleLogout } from '../src/services/logout';
@@ -21,7 +22,6 @@ import { confirmLogout } from '../src/services/logout_coordinator';
 
 const CODE_WIDTH = 120;
 const ROW_HEIGHT = 36;
-const LONG_PRESS_MS = 500;
 
 type ColumnFormat = 'text' | 'status' | 'yn' | 'pct' | 'num' | 'holdings' | 'refcheck' | 'auction' | 'session' | 'checkpoint' | 'dump';
 
@@ -154,6 +154,8 @@ export default function TradingRulesScreen() {
     (s: any) => s.tables.tables.TradingRulesTable ?? EMPTY_ARRAY
   );
 
+  const [actionTarget, setActionTarget] = useState<any | null>(null);
+
   const leftListRef = useRef<FlatList<any>>(null);
   const headerScrollRef = useRef<ScrollView>(null);
 
@@ -169,13 +171,10 @@ export default function TradingRulesScreen() {
     router.replace('/');
   };
 
-  const goToModify = useCallback(
-    (code: string) => {
-      if (!code) return;
-      router.push({ pathname: '/trading_rules_modify', params: { code } });
-    },
-    [router],
-  );
+  const openActions = (item: any) => {
+    if (!isMarketController) return;
+    setActionTarget(item);
+  };
 
   const handleDataVerticalScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     leftListRef.current?.scrollToOffset({
@@ -223,8 +222,8 @@ export default function TradingRulesScreen() {
         pressed && { backgroundColor: DarkTheme.surfacePressed },
       ]}
       onPress={() => console.log('[trading_rules] tapped:', item.code)}
-      onLongPress={() => goToModify(item.code)}
-      delayLongPress={LONG_PRESS_MS}
+      onLongPress={() => openActions(item)}
+      delayLongPress={500}
     >
       <Text style={[styles.codeText, { color: DarkTheme.codeText }]} numberOfLines={1}>
         {item.code ?? ''}
@@ -242,8 +241,8 @@ export default function TradingRulesScreen() {
         pressed && { backgroundColor: DarkTheme.surfacePressed },
       ]}
       onPress={() => console.log('[trading_rules] tapped:', item.code)}
-      onLongPress={() => goToModify(item.code)}
-      delayLongPress={LONG_PRESS_MS}
+      onLongPress={() => openActions(item)}
+      delayLongPress={500}
     >
       {COLUMNS.map((col) => (
         <Text
@@ -281,10 +280,6 @@ export default function TradingRulesScreen() {
           <Text style={styles.logoutText}>Logout</Text>
         </TouchableOpacity>
       </View>
-
-      <Text style={[styles.hint, { color: DarkTheme.textMuted }]}>
-        Long-press a row to modify
-      </Text>
 
       <View style={[styles.headerRow, { backgroundColor: DarkTheme.headerBg }]}>
         <View
@@ -366,6 +361,41 @@ export default function TradingRulesScreen() {
           />
         </ScrollView>
       </View>
+
+      {actionTarget && (
+        <ConfirmDialog
+          visible={true}
+          title={`Trading Rule: ${actionTarget.code}`}
+          message="Choose an action"
+          variant="default"
+          actions={[
+            {
+              label: 'Back',
+              style: 'cancel',
+              onPress: () => {},
+            },
+            {
+              label: 'Modify',
+              style: 'success',
+              onPress: () => {
+                const code = actionTarget.code;
+                setActionTarget(null);
+                router.push({ pathname: '/trading_rules_modify', params: { code } });
+              },
+            },
+            {
+              label: 'Create New',
+              style: 'success',
+              onPress: () => {
+                const sourceCode = actionTarget.code;
+                setActionTarget(null);
+                router.push({ pathname: '/trading_rules_create', params: { from: sourceCode } });
+              },
+            },
+          ]}
+          onClose={() => setActionTarget(null)}
+        />
+      )}
     </View>
   );
 }
@@ -384,7 +414,6 @@ const styles = StyleSheet.create({
   backText: { fontSize: 16, fontWeight: 'bold' },
   logoutBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 6 },
   logoutText: { color: '#fff', fontWeight: 'bold' },
-  hint: { fontSize: 11, paddingHorizontal: 12, paddingBottom: 6 },
 
   headerRow: { flexDirection: 'row', height: ROW_HEIGHT },
   headerScroll: { flex: 1 },
