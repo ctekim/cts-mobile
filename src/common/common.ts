@@ -2177,15 +2177,21 @@ export const HasPermission = (userPermissions: number, requiredPermission: numbe
 // ];
 
 // // Add these constants at the top of your file or in a constants file
-// export const POST_FUNCTION_FLAGS = {
-//     NONE: 0,
-//     CLOSE_IS_LAST_AUCTION_PRICE: 1 << 0,  // 1
-//     CLOSE_IS_LTP: 1 << 1,                 // 2
-//     CLOSE_IS_VWAP: 1 << 2,                // 4
-//     WITHDRAW_SESSION_ORDERS: 1 << 3,      // 8
-//     WITHDRAW_DAY_ORDERS: 1 << 4,          // 16
-//     REMOVE_OPEN_ORDERS: 1 << 5,           // 32
-// };
+export const POST_FUNCTION_FLAGS = {
+    NONE: 0,
+    CLOSE_IS_LAST_AUCTION_PRICE: 1 << 0,  // 1
+    CLOSE_IS_LTP: 1 << 1,                 // 2
+    CLOSE_IS_VWAP: 1 << 2,                // 4
+    WITHDRAW_SESSION_ORDERS: 1 << 3,      // 8
+    WITHDRAW_DAY_ORDERS: 1 << 4,          // 16
+    REMOVE_OPEN_ORDERS: 1 << 5,           // 32
+    EOD_CHECKS: 1 << 6,                   // 64
+	  CLEAN_UP: 1 << 7,                     // 128
+    NEW_PERIOD_SETUP:	1 << 8,		          // 256
+  	ROLL_DATE_FORWARD: 1 << 9,		        // 512
+    SET_OPEN_TO_CLOSE: 1 << 10,		        // 1024
+	  WITHDRAW_GTC_ORDERS: 1 << 11,		      // 2048
+};
 
 // // Pre function flags (currently only NONE)
 // export const PRE_FUNCTION_FLAGS = {

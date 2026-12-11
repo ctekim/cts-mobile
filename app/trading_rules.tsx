@@ -1,16 +1,16 @@
 // app/trading_rules.tsx
 import { useRouter } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import {
-   FlatList,
-   NativeScrollEvent,
-   NativeSyntheticEvent,
-   Pressable,
-   ScrollView,
-   StyleSheet,
-   Text,
-   TouchableOpacity,
-   View,
+  FlatList,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { formatStatus } from '../src/common/format';
 import { DarkTheme } from '../src/common/theme';
@@ -21,6 +21,7 @@ import { confirmLogout } from '../src/services/logout_coordinator';
 
 const CODE_WIDTH = 120;
 const ROW_HEIGHT = 36;
+const LONG_PRESS_MS = 500;
 
 type ColumnFormat = 'text' | 'status' | 'yn' | 'pct' | 'num' | 'holdings' | 'refcheck' | 'auction' | 'session' | 'checkpoint' | 'dump';
 
@@ -168,6 +169,14 @@ export default function TradingRulesScreen() {
     router.replace('/');
   };
 
+  const goToModify = useCallback(
+    (code: string) => {
+      if (!code) return;
+      router.push({ pathname: '/trading_rules_modify', params: { code } });
+    },
+    [router],
+  );
+
   const handleDataVerticalScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     leftListRef.current?.scrollToOffset({
       offset: e.nativeEvent.contentOffset.y,
@@ -214,6 +223,8 @@ export default function TradingRulesScreen() {
         pressed && { backgroundColor: DarkTheme.surfacePressed },
       ]}
       onPress={() => console.log('[trading_rules] tapped:', item.code)}
+      onLongPress={() => goToModify(item.code)}
+      delayLongPress={LONG_PRESS_MS}
     >
       <Text style={[styles.codeText, { color: DarkTheme.codeText }]} numberOfLines={1}>
         {item.code ?? ''}
@@ -231,6 +242,8 @@ export default function TradingRulesScreen() {
         pressed && { backgroundColor: DarkTheme.surfacePressed },
       ]}
       onPress={() => console.log('[trading_rules] tapped:', item.code)}
+      onLongPress={() => goToModify(item.code)}
+      delayLongPress={LONG_PRESS_MS}
     >
       {COLUMNS.map((col) => (
         <Text
@@ -268,6 +281,10 @@ export default function TradingRulesScreen() {
           <Text style={styles.logoutText}>Logout</Text>
         </TouchableOpacity>
       </View>
+
+      <Text style={[styles.hint, { color: DarkTheme.textMuted }]}>
+        Long-press a row to modify
+      </Text>
 
       <View style={[styles.headerRow, { backgroundColor: DarkTheme.headerBg }]}>
         <View
@@ -367,6 +384,7 @@ const styles = StyleSheet.create({
   backText: { fontSize: 16, fontWeight: 'bold' },
   logoutBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 6 },
   logoutText: { color: '#fff', fontWeight: 'bold' },
+  hint: { fontSize: 11, paddingHorizontal: 12, paddingBottom: 6 },
 
   headerRow: { flexDirection: 'row', height: ROW_HEIGHT },
   headerScroll: { flex: 1 },
