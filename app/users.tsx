@@ -1,36 +1,44 @@
 // app/users.tsx
-import { useRef, useEffect, useMemo, useState } from 'react';
-import {
-  View, Text, FlatList, ScrollView, TouchableOpacity, Pressable,
-  StyleSheet, NativeSyntheticEvent, NativeScrollEvent, Modal,
-  TextInput,
-} from 'react-native';
 import { useRouter } from 'expo-router';
-import { useAppSelector } from '../src/redux/hooks';
-import { selectTSConnected, selectIsMarketController } from '../src/redux/globalsSlice';
-import { handleLogout } from '../src/services/logout';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FlatList,
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {
+  ROLE_ALL_IN_ONE_SERVER,
+  ROLE_DATAFEED_SERVER,
+  ROLE_TRANSACTION_SERVER,
+} from '../src/common/common';
 import { formatStatus } from '../src/common/format';
 import { codeColorForStatus, DarkTheme } from '../src/common/theme';
 import {
+  convertConnectionStatus,
   convertRole,
   convertToTradingRulesValueName,
-  convertConnectionStatus,
 } from '../src/common/user_constants';
 import { ConfirmDialog } from '../src/components/ConfirmDialog';
-import {
-  sendUserChangeStatus,
-  sendUserPassword,
-  sendUserForceLogoff,
-  sendUserCancelAllOrders,
-  sendUserChangeCoordinator,
-  sendUserChangeBackup,
-} from '../src/services/user_messages';
-import {
-  ROLE_DATAFEED_SERVER,
-  ROLE_TRANSACTION_SERVER,
-  ROLE_ALL_IN_ONE_SERVER,
-} from '../src/common/common';
+import { selectIsMarketController, selectTSConnected } from '../src/redux/globalsSlice';
+import { useAppSelector } from '../src/redux/hooks';
+import { handleLogout } from '../src/services/logout';
 import { confirmLogout } from '../src/services/logout_coordinator';
+import {
+  sendUserCancelAllOrders,
+  sendUserChangeBackup,
+  sendUserChangeCoordinator,
+  sendUserChangeStatus,
+  sendUserForceLogoff,
+  sendUserPassword,
+} from '../src/services/user_messages';
 
 const CODE_WIDTH = 100;
 const ROW_HEIGHT = 36;
@@ -51,6 +59,7 @@ const COLUMNS: ColumnDef[] = [
   { key: 'role',      label: 'Role',        width: 220, format: 'role' },
   { key: 'status',    label: 'Status',      width: 90,  format: 'status' },
   { key: 'c_status',  label: 'Conn',        width: 110, format: 'c_status' },
+  { key: 'totp_en',   label: '2FA',         width: 60,  format: 'yesno' },
   { key: 'coord',     label: 'Coord',       width: 70,  format: 'yesno' },
   { key: 'back',      label: 'Backup',      width: 70,  format: 'yesno' },
   { key: 'check',     label: 'Check',       width: 70,  format: 'yesno' },

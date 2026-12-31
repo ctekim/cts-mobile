@@ -1,39 +1,66 @@
 // app/user_modify.tsx
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  View, Text, TextInput, ScrollView, TouchableOpacity, Switch,
-  StyleSheet, KeyboardAvoidingView, Platform, Modal, FlatList, Pressable,
+  FlatList,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text, TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useAppSelector } from '../src/redux/hooks';
-import { selectTSConnected, selectIsMarketController } from '../src/redux/globalsSlice';
+import {
+  BIT_MASK_HOLDINGS_REQUEST,
+  BIT_MASK_ORDER_PAIR,
+  BIT_MASK_ORDER_REQUEST,
+  BIT_MASK_TRADE_REQUEST,
+  DROPDOWN_LIST_NONE,
+  NAME_ADMINISTRATION_CONTROLLER,
+  NAME_ALL_IN_ONE_SERVER,
+  NAME_DATAFEED_SERVER,
+  NAME_FIRMMANAGER,
+  NAME_FIRMVIEWER,
+  NAME_MARKET_CONTROLLER,
+  NAME_MARKET_CONTROLLER_PERFORMANCE,
+  NAME_MARKET_CONTROLLER_VIEWER,
+  NAME_MARKET_CONTROLLER_VIEWER_PERFORMANCE,
+  NAME_MARKET_MAKER,
+  NAME_PUBLIC,
+  NAME_SUPER_CONTROLLER,
+  NAME_SUPER_CONTROLLER_PERFORMANCE,
+  NAME_TRADER,
+  NAME_TRADING_OPERATOR,
+  NAME_TRANSACTION_SERVER,
+  NAME_YES,
+  NO,
+  ROLE_ADMINISTRATION_CONTROLLER,
+  ROLE_ALL_IN_ONE_SERVER,
+  ROLE_DATAFEED_SERVER,
+  ROLE_FIRMMANAGER,
+  ROLE_FIRMVIEWER,
+  ROLE_MARKET_CONTROLLER,
+  ROLE_MARKET_CONTROLLER_PERFORMANCE,
+  ROLE_MARKET_CONTROLLER_VIEWER,
+  ROLE_MARKET_CONTROLLER_VIEWER_PERFORMANCE,
+  ROLE_MARKET_MAKER,
+  ROLE_PUBLIC,
+  ROLE_SUPER_CONTROLLER,
+  ROLE_SUPER_CONTROLLER_PERFORMANCE,
+  ROLE_TRADER,
+  ROLE_TRADING_OPERATOR,
+  ROLE_TRANSACTION_SERVER,
+  YES,
+} from '../src/common/common';
 import { DarkTheme } from '../src/common/theme';
 import { ConfirmDialog } from '../src/components/ConfirmDialog';
+import { selectIsMarketController, selectTSConnected } from '../src/redux/globalsSlice';
+import { useAppSelector } from '../src/redux/hooks';
 import { sendUserModify } from '../src/services/user_messages';
-import {
-  ROLE_MARKET_CONTROLLER, NAME_MARKET_CONTROLLER,
-  ROLE_MARKET_CONTROLLER_VIEWER, NAME_MARKET_CONTROLLER_VIEWER,
-  ROLE_ADMINISTRATION_CONTROLLER, NAME_ADMINISTRATION_CONTROLLER,
-  ROLE_SUPER_CONTROLLER, NAME_SUPER_CONTROLLER,
-  ROLE_TRADING_OPERATOR, NAME_TRADING_OPERATOR,
-  ROLE_MARKET_CONTROLLER_PERFORMANCE, NAME_MARKET_CONTROLLER_PERFORMANCE,
-  ROLE_MARKET_CONTROLLER_VIEWER_PERFORMANCE, NAME_MARKET_CONTROLLER_VIEWER_PERFORMANCE,
-  ROLE_SUPER_CONTROLLER_PERFORMANCE, NAME_SUPER_CONTROLLER_PERFORMANCE,
-  ROLE_TRADER, NAME_TRADER,
-  ROLE_FIRMMANAGER, NAME_FIRMMANAGER,
-  ROLE_FIRMVIEWER, NAME_FIRMVIEWER,
-  ROLE_PUBLIC, NAME_PUBLIC,
-  ROLE_MARKET_MAKER, NAME_MARKET_MAKER,
-  ROLE_DATAFEED_SERVER, NAME_DATAFEED_SERVER,
-  ROLE_TRANSACTION_SERVER, NAME_TRANSACTION_SERVER,
-  ROLE_ALL_IN_ONE_SERVER, NAME_ALL_IN_ONE_SERVER,
-  BIT_MASK_ORDER_REQUEST,
-  BIT_MASK_ORDER_PAIR,
-  BIT_MASK_TRADE_REQUEST,
-  BIT_MASK_HOLDINGS_REQUEST,
-  YES, NO, NAME_YES,
-  DROPDOWN_LIST_NONE,
-} from '../src/common/common';
 
 const EMPTY_ARRAY: any[] = [];
 const NONE = DROPDOWN_LIST_NONE ?? 'None';
@@ -111,6 +138,7 @@ export default function UserModifyScreen() {
   const [role, setRole] = useState<number>(Number(ROLE_PUBLIC));
 
   const [checkpointer, setCheckpointer] = useState<'Y' | 'N'>(NO as 'Y' | 'N');
+  const [totpEnabled, setTotpEnabled] = useState<'Y' | 'N'>(NO as 'Y' | 'N');
   const [deleteRedundantOrders, setDeleteRedundantOrders] = useState<'Y' | 'N'>(NO as 'Y' | 'N');
 
   const [orderReq, setOrderReq] = useState<'Y' | 'N'>(NO as 'Y' | 'N');
@@ -142,6 +170,7 @@ export default function UserModifyScreen() {
     setRole(convertToRoleId(user.role));
 
     setCheckpointer(user.check === NAME_YES ? (YES as 'Y' | 'N') : (NO as 'Y' | 'N'));
+    setTotpEnabled(user.totp_en === NAME_YES ? (YES as 'Y' | 'N') : (NO as 'Y' | 'N'));
     setDeleteRedundantOrders(user.dro === NAME_YES ? (YES as 'Y' | 'N') : (NO as 'Y' | 'N'));
 
     const perm = Number(user.perm ?? 0);
@@ -191,6 +220,7 @@ export default function UserModifyScreen() {
       description: description.trim(),
       role: Number(role),
       checkpointer,
+      totpEnabled,
       deleteRedundantOrders,
       permission: calculatePermission(),
     };
@@ -282,6 +312,13 @@ export default function UserModifyScreen() {
           value={deleteRedundantOrders}
           onChange={setDeleteRedundantOrders}
           disabled={isServerRole}
+        />
+
+        <YesNoChips
+          label="TOTP Enabled"
+          value={totpEnabled}
+          onChange={setTotpEnabled}
+          disabled
         />
 
         <Text style={[styles.sectionLabel, { color: DarkTheme.textMuted }]}>Permissions</Text>

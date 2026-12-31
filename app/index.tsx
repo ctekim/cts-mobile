@@ -11,7 +11,9 @@ import {
 import {
   DEFAULT_TRANSACTION_URL,
   JSON_KEY_BROWSER_SESSION_ID, JSON_KEY_IN_SEQ, JSON_KEY_MESSAGE_TYPE,
-  JSON_KEY_PASSWORD, JSON_KEY_SUBMITTER, JSON_KEY_TEST_ID, JSON_KEY_USER
+  JSON_KEY_PASSWORD, JSON_KEY_SUBMITTER, JSON_KEY_TEST_ID,
+  JSON_KEY_TOTP_CODE,
+  JSON_KEY_USER
 } from '../src/common/common';
 import { MSGTYPE_HEARTBEAT, MSGTYPE_TS_LOGON, } from '../src/common/msg_types';
 
@@ -50,6 +52,7 @@ export default function HomeScreen() {
   // console.log('[render] HomeScreen body running');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [totpCode, setTotpCode] = useState('');
   const [status, setStatus] = useState('Disconnected');
   const [loggedOn, setLoggedOn] = useState(false);
   const [connecting, setConnecting] = useState(false);
@@ -222,7 +225,7 @@ export default function HomeScreen() {
   }, []);
 
   // ---------- core login (shared by manual + biometric) ----------
-  function startLogin(user: string, pass: string, allowBioPrompt: boolean) {
+  function startLogin(user: string, pass: string, allowBioPrompt: boolean, code: string = '') {
     if (loginInProgress) {
       console.log('[WS] startLogin already in progress — ignoring duplicate call');
       return;
@@ -300,6 +303,7 @@ export default function HomeScreen() {
         [JSON_KEY_PASSWORD]: pass,
         [JSON_KEY_IN_SEQ]: 0,
         [JSON_KEY_BROWSER_SESSION_ID]: bsidRef.current,
+        ...(totpCode.trim() ? { [JSON_KEY_TOTP_CODE]: code.trim() } : {}),
       }));
     };
 
@@ -398,7 +402,7 @@ export default function HomeScreen() {
       });
       return;
     }
-    startLogin(username, password, /* allowBioPrompt */ true);
+    startLogin(username, password, /* allowBioPrompt */ true, totpCode);
   }
 
   // ---------- biometric login button ----------
@@ -504,6 +508,18 @@ export default function HomeScreen() {
               secureTextEntry
               value={password}
               onChangeText={setPassword}
+              editable={!connecting}
+            />
+
+            <Text style={[styles.label, { marginTop: 12 }]}>2FA Code (optional)</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="6-digit code"
+              placeholderTextColor="#6b7a90"
+              keyboardType="number-pad"
+              maxLength={6}
+              value={totpCode}
+              onChangeText={setTotpCode}
               editable={!connecting}
             />
 

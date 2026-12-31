@@ -1,40 +1,64 @@
 // app/user_create.tsx
-import { useState } from 'react';
-import {
-  View, Text, TextInput, ScrollView, TouchableOpacity, Switch,
-  StyleSheet, KeyboardAvoidingView, Platform, Modal, FlatList, Pressable,
-} from 'react-native';
 import { useRouter } from 'expo-router';
-import { useEffect } from 'react';
-import { useAppSelector } from '../src/redux/hooks';
-import { selectTSConnected, selectIsMarketController } from '../src/redux/globalsSlice';
+import { useEffect, useState } from 'react';
+import {
+  FlatList,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text, TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {
+  BIT_MASK_HOLDINGS_REQUEST,
+  BIT_MASK_ORDER_PAIR,
+  BIT_MASK_ORDER_REQUEST,
+  BIT_MASK_TRADE_REQUEST,
+  DROPDOWN_LIST_NONE,
+  NAME_ADMINISTRATION_CONTROLLER,
+  NAME_ALL_IN_ONE_SERVER,
+  NAME_DATAFEED_SERVER,
+  NAME_FIRMMANAGER,
+  NAME_FIRMVIEWER,
+  NAME_MARKET_CONTROLLER,
+  NAME_MARKET_CONTROLLER_PERFORMANCE,
+  NAME_MARKET_CONTROLLER_VIEWER,
+  NAME_MARKET_CONTROLLER_VIEWER_PERFORMANCE,
+  NAME_MARKET_MAKER,
+  NAME_PUBLIC,
+  NAME_SUPER_CONTROLLER,
+  NAME_SUPER_CONTROLLER_PERFORMANCE,
+  NAME_TRADER,
+  NAME_TRADING_OPERATOR,
+  NAME_TRANSACTION_SERVER,
+  NO,
+  ROLE_ADMINISTRATION_CONTROLLER,
+  ROLE_ALL_IN_ONE_SERVER,
+  ROLE_DATAFEED_SERVER,
+  ROLE_FIRMMANAGER,
+  ROLE_FIRMVIEWER,
+  ROLE_MARKET_CONTROLLER,
+  ROLE_MARKET_CONTROLLER_PERFORMANCE,
+  ROLE_MARKET_CONTROLLER_VIEWER,
+  ROLE_MARKET_CONTROLLER_VIEWER_PERFORMANCE,
+  ROLE_MARKET_MAKER,
+  ROLE_PUBLIC,
+  ROLE_SUPER_CONTROLLER,
+  ROLE_SUPER_CONTROLLER_PERFORMANCE,
+  ROLE_TRADER,
+  ROLE_TRADING_OPERATOR,
+  ROLE_TRANSACTION_SERVER
+} from '../src/common/common';
 import { DarkTheme } from '../src/common/theme';
 import { ConfirmDialog } from '../src/components/ConfirmDialog';
+import { selectIsMarketController, selectTSConnected } from '../src/redux/globalsSlice';
+import { useAppSelector } from '../src/redux/hooks';
 import { sendUserCreate } from '../src/services/user_messages';
-import {
-  ROLE_MARKET_CONTROLLER, NAME_MARKET_CONTROLLER,
-  ROLE_MARKET_CONTROLLER_VIEWER, NAME_MARKET_CONTROLLER_VIEWER,
-  ROLE_ADMINISTRATION_CONTROLLER, NAME_ADMINISTRATION_CONTROLLER,
-  ROLE_SUPER_CONTROLLER, NAME_SUPER_CONTROLLER,
-  ROLE_TRADING_OPERATOR, NAME_TRADING_OPERATOR,
-  ROLE_MARKET_CONTROLLER_PERFORMANCE, NAME_MARKET_CONTROLLER_PERFORMANCE,
-  ROLE_MARKET_CONTROLLER_VIEWER_PERFORMANCE, NAME_MARKET_CONTROLLER_VIEWER_PERFORMANCE,
-  ROLE_SUPER_CONTROLLER_PERFORMANCE, NAME_SUPER_CONTROLLER_PERFORMANCE,
-  ROLE_TRADER, NAME_TRADER,
-  ROLE_FIRMMANAGER, NAME_FIRMMANAGER,
-  ROLE_FIRMVIEWER, NAME_FIRMVIEWER,
-  ROLE_PUBLIC, NAME_PUBLIC,
-  ROLE_MARKET_MAKER, NAME_MARKET_MAKER,
-  ROLE_DATAFEED_SERVER, NAME_DATAFEED_SERVER,
-  ROLE_TRANSACTION_SERVER, NAME_TRANSACTION_SERVER,
-  ROLE_ALL_IN_ONE_SERVER, NAME_ALL_IN_ONE_SERVER,
-  BIT_MASK_ORDER_REQUEST,
-  BIT_MASK_ORDER_PAIR,
-  BIT_MASK_TRADE_REQUEST,
-  BIT_MASK_HOLDINGS_REQUEST,
-  YES, NO,
-  DROPDOWN_LIST_NONE,
-} from '../src/common/common';
 
 const EMPTY_ARRAY: any[] = [];
 const NONE = DROPDOWN_LIST_NONE ?? 'None';
@@ -85,6 +109,7 @@ export default function UserCreateScreen() {
   const [role, setRole] = useState<number>(Number(ROLE_PUBLIC));
 
   const [checkpointer, setCheckpointer] = useState<'Y' | 'N'>(NO as 'Y' | 'N');
+  const [totpEnabled] = useState<'Y' | 'N'>(NO as 'Y' | 'N');
   const [deleteRedundantOrders, setDeleteRedundantOrders] = useState<'Y' | 'N'>(NO as 'Y' | 'N');
 
   const [orderReq, setOrderReq] = useState<'Y' | 'N'>(NO as 'Y' | 'N');
@@ -156,6 +181,7 @@ const [confirmPassword, setConfirmPassword] = useState('password');
       password: isServerRole ? '' : password,
       checkpointer,
       deleteRedundantOrders,
+      totpEnabled: NO,
       permission: calculatePermission(),
     };
 
@@ -227,6 +253,13 @@ const [confirmPassword, setConfirmPassword] = useState('password');
           value={deleteRedundantOrders}
           onChange={setDeleteRedundantOrders}
           disabled={isServerRole}
+        />
+
+        <YesNoChips
+          label="TOTP Enabled"
+          value={NO as 'Y' | 'N'}
+          onChange={() => {}}
+          disabled
         />
 
         <Text style={[styles.sectionLabel, { color: DarkTheme.textMuted }]}>Permissions</Text>

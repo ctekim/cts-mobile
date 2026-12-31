@@ -248,6 +248,8 @@ const ERROR_TRIGGER_TYPE_NOT_ALLOWED				   = 1252;
 const ERROR_ORDER_ALREADY_WITHDRAWN              = 1253;
 const ERROR_MUST_BE_POSITIVE                    = 1254;
 const ERROR_INVALID_CIRCUIT_BREAKER_CONFIG    = 1255;
+const ERROR_TOTP_INVALID                         = 1256;
+export const ERROR_TOTP_ALREADY_ENABLED                 = 1257;
 
 const ERROR_MESSAGE_NOT_A_STRING               = 2000;
 const ERROR_MESSAGE_NOT_AN_INTEGER             = 2001;
@@ -793,6 +795,10 @@ export const TranslateErrorMessage = (error_code: number): string => {
          return "Value must be positive";
       case ERROR_INVALID_CIRCUIT_BREAKER_CONFIG:
          return "Invalid circuit breaker configuration";
+      case ERROR_TOTP_INVALID:
+         return "Invalid TOTP";
+      case ERROR_TOTP_ALREADY_ENABLED:
+         return "TOTP is already enabled";
       default:
          // console.log('error code: ', error_code);
          return   "Unknow error code: " + error_code;

@@ -215,6 +215,15 @@ export default function MoreScreen() {
         
         <TouchableOpacity
           style={[styles.row, { borderBottomColor: DarkTheme.cellBorder }]}
+          onPress={() => router.push('/totp' as any)}
+        >
+          <Text style={styles.icon}>🔐</Text>
+          <Text style={[styles.label, { color: DarkTheme.text }]}>Two-Factor Auth</Text>
+          <Text style={[styles.chevron, { color: DarkTheme.textMuted }]}>›</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.row, { borderBottomColor: DarkTheme.cellBorder }]}
           onPress={onLogoutPress}
         >
           <Text style={styles.icon}>🚪</Text>

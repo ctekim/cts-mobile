@@ -1,33 +1,34 @@
 // src/services/user_messages.ts
-import { sendTsMessage } from './ts_send';
 import {
-  MSGTYPE_USER_CHANGE_STATUS,
-  MSGTYPE_USER_PASSWORD,
-  MSGTYPE_USER_CANCEL_ALL_ORDERS,
-  MSG_TYPE_USER_FORCE_LOGOFF,
-  MSG_TYPE_CHANGE_COORDINATOR,
-  MSG_TYPE_CHANGE_BACKUP,
-  MSGTYPE_USER_MODIFY,
-  MSGTYPE_USER_CREATE,
-} from '../common/msg_types';
-import {
-  JSON_KEY_MESSAGE_TYPE,
-  JSON_KEY_USER,
-  JSON_KEY_PASSWORD,
-  JSON_KEY_ROLE,
-  JSON_KEY_FIRM,
-  JSON_KEY_SUBMITTER,
-  JSON_KEY_STATUS,
-  JSON_KEY_WITHDRAW_ALL_ORDERS,
-  JSON_KEY_COORDINATOR,
   JSON_KEY_BACKUP,
   JSON_KEY_CHECKPOINTER,
-  JSON_KEY_TR_DELETE_REDUNDANT_ORDERS,
-  JSON_KEY_PERMISSION,
-  JSON_KEY_LISTENING_PORT,
-  JSON_KEY_PROMETHEUS_PORT,
+  JSON_KEY_COORDINATOR,
   JSON_KEY_DESCRIPTION,
+  JSON_KEY_FIRM,
+  JSON_KEY_LISTENING_PORT,
+  JSON_KEY_MESSAGE_TYPE,
+  JSON_KEY_PASSWORD,
+  JSON_KEY_PERMISSION,
+  JSON_KEY_PROMETHEUS_PORT,
+  JSON_KEY_ROLE,
+  JSON_KEY_STATUS,
+  JSON_KEY_SUBMITTER,
+  JSON_KEY_TOTP_ENABLED,
+  JSON_KEY_TR_DELETE_REDUNDANT_ORDERS,
+  JSON_KEY_USER,
+  JSON_KEY_WITHDRAW_ALL_ORDERS,
 } from '../common/common';
+import {
+  MSG_TYPE_CHANGE_BACKUP,
+  MSG_TYPE_CHANGE_COORDINATOR,
+  MSG_TYPE_USER_FORCE_LOGOFF,
+  MSGTYPE_USER_CANCEL_ALL_ORDERS,
+  MSGTYPE_USER_CHANGE_STATUS,
+  MSGTYPE_USER_CREATE,
+  MSGTYPE_USER_MODIFY,
+  MSGTYPE_USER_PASSWORD,
+} from '../common/msg_types';
+import { sendTsMessage } from './ts_send';
 
 // -------- Status --------
 // newStatus: 'A' | 'S'  (letter, same as markets/events)
@@ -122,6 +123,7 @@ export interface ModifyUserPayload {
   backup?: string;
   checkpointer?: string;
   deleteRedundantOrders?: string;
+  totpEnabled?: string;  
   permission?: number;
   status?: string;
   firm?: string;
@@ -142,6 +144,7 @@ export function sendUserModify(p: ModifyUserPayload): boolean {
   if (p.backup !== undefined) payload[JSON_KEY_BACKUP] = p.backup;
   if (p.checkpointer !== undefined) payload[JSON_KEY_CHECKPOINTER] = p.checkpointer;
   if (p.deleteRedundantOrders !== undefined) payload[JSON_KEY_TR_DELETE_REDUNDANT_ORDERS] = p.deleteRedundantOrders;
+  if (p.totpEnabled !== undefined) payload[JSON_KEY_TOTP_ENABLED] = p.totpEnabled;
   if (p.permission !== undefined) payload[JSON_KEY_PERMISSION] = p.permission;
   if (p.status !== undefined) payload[JSON_KEY_STATUS] = p.status;
   if (p.firm) payload[JSON_KEY_FIRM] = p.firm;
@@ -162,6 +165,7 @@ export interface CreateUserPayload {
   backup?: string;
   checkpointer?: string;
   deleteRedundantOrders?: string;
+  totpEnabled?: string;
   permission?: number;
   status?: string;
   firm?: string;
@@ -183,6 +187,7 @@ export function sendUserCreate(p: CreateUserPayload): boolean {
   if (p.backup !== undefined) payload[JSON_KEY_BACKUP] = p.backup;
   if (p.checkpointer !== undefined) payload[JSON_KEY_CHECKPOINTER] = p.checkpointer;
   if (p.deleteRedundantOrders !== undefined) payload[JSON_KEY_TR_DELETE_REDUNDANT_ORDERS] = p.deleteRedundantOrders;
+  if (p.totpEnabled !== undefined) payload[JSON_KEY_TOTP_ENABLED] = p.totpEnabled;
   if (p.permission !== undefined) payload[JSON_KEY_PERMISSION] = p.permission;
   if (p.status !== undefined) payload[JSON_KEY_STATUS] = p.status;
   if (p.firm) payload[JSON_KEY_FIRM] = p.firm;

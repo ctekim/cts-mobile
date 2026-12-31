@@ -22,7 +22,9 @@ export const MSG_TYPE_SPECIFIC_TRADES_REPLY	= 1019
 export const MSG_TYPE_SPECIFIC_HOLDINGS_REPLY = 1020
 export const MSG_TYPE_ORDER_PAIR             = 1021  
 export const MSG_TYPE_ORDER_PAIR_REPLACE     = 1022  
-
+export const MSG_TYPE_TOTP_ENROLL 			   = 1023
+export const MSG_TYPE_TOTP_CONFIRM 		      = 1024
+export const MSG_TYPE_TOTP_URI               = 1025
 
 export const MSG_TYPE_MARKET_REPLY				= 3003
 export const MSG_TYPE_EXCHANGE_REPLY			= 3004

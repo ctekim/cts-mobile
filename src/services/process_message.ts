@@ -43,6 +43,9 @@ import {
    MSG_TYPE_ORDER_SEARCH_REQUEST,
    MSG_TYPE_SPECIFIC_ORDERS_REPLY,
    MSG_TYPE_SPECIFIC_TRADES_REPLY,
+   MSG_TYPE_TOTP_CONFIRM,
+   MSG_TYPE_TOTP_ENROLL,
+   MSG_TYPE_TOTP_URI,
    MSG_TYPE_TRADE_SEARCH_REQUEST,
    MSG_TYPE_TRADING_EVENTS_MOVE_ALL,
    MSG_TYPE_USER_FORCE_LOGOFF,
@@ -95,12 +98,32 @@ import {
 import { HandleExchangeReply, HandleIndexMembersReply, HandleIndicesReply, HandleInstrumentReply, HandleMarketReply, HandleOrderBookReply, HandlePublicTradesReply, HandleTradingEventReply, } from './datafeed_messages';
 import { HandleHoldingsReply, HandleNotificationsReply, HandleParticipantReply, HandleTradingAccountReply, HandleTradingRulesReply, HandleUserReply, HandleUsersOrdersReply, HandleUsersTradesReply, } from './transaction_messages';
 
-import { TranslateErrorMessage } from '@/common/error_codes';
+import { ERROR_TOTP_ALREADY_ENABLED, TranslateErrorMessage } from '@/common/error_codes';
 import { Dispatch } from '@reduxjs/toolkit';
 import { resetGlobals, setForcePasswordChange, setIsMarketController, setRoleId, setSeqNum, setTSConnected } from '..//redux/globalsSlice';
 import { showResult } from '../redux/notificationSlice';
 import { store } from '../redux/store';
 import { closeTSConnection } from './ts_connection';
+
+// --- TOTP reply pub/sub (replaces window.dispatchEvent) ---
+type TotpListener = (detail: string) => void;
+
+const totpListeners: Record<string, TotpListener[]> = {
+  reply: [],
+  error: [],
+  confirmReply: [],
+  confirmError: [],
+};
+
+export function onTotpEvent(kind: 'reply' | 'error' | 'confirmReply' | 'confirmError', fn: TotpListener): () => void {
+  totpListeners[kind].push(fn);
+  return () => {
+    totpListeners[kind] = totpListeners[kind].filter((f) => f !== fn);
+  };
+}
+function emitTotp(kind: 'reply' | 'error' | 'confirmReply' | 'confirmError', detail: string) {
+  totpListeners[kind].forEach((f) => f(detail));
+}
 
 export interface ProcessCallbacks {
   onLogonSuccess: (seq: number, roleId: number, forceChangePassword: boolean) => void;
@@ -487,6 +510,32 @@ export function ProcessMessage(
                   // dont display success message as it is a request message
                   break;
 
+               case MSG_TYPE_TOTP_ENROLL:
+                  emitTotp('reply', json_message.tx);
+                  break;
+
+               case MSG_TYPE_TOTP_CONFIRM:
+                  emitTotp('confirmReply', 'ok');
+                  break;
+
+               case MSG_TYPE_TOTP_URI:
+                  emitTotp('reply', json_message.tx);
+                  break;
+                  
+               // case MSG_TYPE_TOTP_ENROLL:
+               //    // json_message.tx is the otpauth:// URI
+               //    window.dispatchEvent(new CustomEvent("totp-enroll-reply", { detail: json_message.tx }));
+               //    break;
+
+               // case MSG_TYPE_TOTP_CONFIRM:
+               //    window.dispatchEvent(new CustomEvent("totp-confirm-reply", { detail: "ok" }));
+               //    break;
+                  
+               // case MSG_TYPE_TOTP_URI:
+               //    window.dispatchEvent(new CustomEvent("totp-enroll-reply", { detail: json_message.tx }));
+               //    // console.log("TOTP URI:", json_message.tx);
+               //    break;
+
                   default:
                   console.log('Unknown success orig_m_type:', json_message.orig_m_type);
             }
@@ -504,6 +553,11 @@ export function ProcessMessage(
                : (json_message.message || json_message.tx || 'Server rejected the request');
 
             // Primary: toast (matches how success is shown, survives navigation)
+            if (json_message.ec === ERROR_TOTP_ALREADY_ENABLED) {
+               emitTotp('error', TranslateErrorMessage(Number(json_message.ec)));
+               break;
+            }
+
             dispatch(showResult({
                type: 'error',
                message: translated,
